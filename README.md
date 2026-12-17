@@ -69,4 +69,4 @@ dotnet test BGSim.slnx
 
 ## Лицензия
 
-Проприетарная, все права защищены — см. [LICENSE](LICENSE).
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru): можно копировать и изменять в некоммерческих целях с указанием авторства (BGSim, Manacost Labs) и на тех же условиях. Полный текст — [LICENSE](LICENSE).
