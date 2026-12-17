@@ -190,7 +190,7 @@ public sealed class ApiTests(DefaultServer fixture) : IClassFixture<DefaultServe
         { """{ "player": { "board": [] }, "opponent": { "board": [] }, "firstAttacker": "both" }""", "firstAttacker" },
         { Board("""{ "cardId": "BG<1>", "attack": 1, "health": 1 }"""), "player.board[0].cardId" },
         { Board("""{ "attack": 1, "health": 1 }"""), "player.board[0].cardId" },
-        { Board("""{ "cardId": "BGS_004", "health": 1 }"""), "player.board[0].attack" },
+        { Board("""{ "cardId": "ZZ_NewCard_1", "health": 1 }"""), "player.board[0].attack" },
         { Board("""{ "cardId": "BGS_004", "attack": -1, "health": 1 }"""), "player.board[0].attack" },
         { Board("""{ "cardId": "BGS_004", "attack": 1, "health": 0 }"""), "player.board[0].health" },
         { Board("""{ "cardId": "BGS_004", "attack": 1, "health": 100000000 }"""), "player.board[0].health" },

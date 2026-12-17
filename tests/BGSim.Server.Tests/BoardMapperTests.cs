@@ -62,6 +62,31 @@ public sealed class BoardMapperTests
     }
 
     [Fact]
+    public void A_pool_minion_without_stats_stands_as_printed()
+    {
+        var plain = Map($$"""{ "cardId": "{{RisenRider}}" }""");
+        Assert.Equal(Printed.RebornAttack, plain.Attack);
+        Assert.Equal(Printed.BaseHealth, plain.Health);
+        Assert.True(plain.Taunt);
+
+        var golden = Map($$"""{ "cardId": "{{RisenRider}}", "golden": true, "health": 9 }""");
+        Assert.Equal(2 * Printed.RebornAttack, golden.Attack);
+        Assert.Equal(9, golden.Health);
+    }
+
+    [Fact]
+    public void A_card_outside_the_pool_still_needs_its_stats_and_says_why()
+    {
+        var request = JsonSerializer.Deserialize("""{ "player": { "board": [ { "cardId": "ZZ_NewCard_1" } ] }, "opponent": {} }""",
+            ApiJson.Default.SimulateRequest)!;
+        var errors = new InputErrors();
+
+        Assert.Null(BoardMapper.Map(request, errors));
+        Assert.Equal(["player.board[0].attack", "player.board[0].health"], errors.Items.Select(e => e.Path));
+        Assert.All(errors.Items, e => Assert.Contains("not in the minion pool", e.Message, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_clients_fields_win_over_the_pool()
     {
         var minion = Map($$"""

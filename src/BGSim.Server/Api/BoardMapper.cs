@@ -196,20 +196,25 @@ internal static class BoardMapper
     private static SimMinion? Minion(MinionDto dto, string path, bool isOpponent, MinionKind kind, InputErrors errors)
     {
         var id = RequiredId(dto.CardId, $"{path}.cardId", errors);
+        var (cardId, goldenId) = id.Length > 0 ? CombatRelevance.Normalize(id) : (id, false);
+        var golden = goldenId || dto.Golden == true;
+        var printed = Pool.GetValueOrDefault(cardId);
+        var scale = golden ? 2 : 1;
+
         // A minion that died or was removed before the fight may show its Health at that moment (0 or less).
+        // A pool minion without attack/health stands as printed (doubled when golden); a card outside the pool needs both.
         var minHealth = kind is MinionKind.Gone or MinionKind.Nested ? -MaxStat : 1;
-        var attack = Required(dto.Attack, $"{path}.attack", 0, MaxStat, errors);
-        var health = Required(dto.Health, $"{path}.health", minHealth, MaxStat, errors);
+        var attack = dto.Attack is null && printed is not null
+            ? printed.RebornAttack * scale
+            : Required(dto.Attack, $"{path}.attack", 0, MaxStat, errors, printed is null && cardId.Length > 0);
+        var health = dto.Health is null && printed is not null
+            ? printed.BaseHealth * scale
+            : Required(dto.Health, $"{path}.health", minHealth, MaxStat, errors, printed is null && cardId.Length > 0);
         var maxHealth = Range(dto.MaxHealth, $"{path}.maxHealth", 0, MaxStat, errors);
         if (dto.MaxHealth is not null && maxHealth > 0 && maxHealth < health)
         {
             errors.Add($"{path}.maxHealth", "must be at least health");
         }
-
-        var (cardId, goldenId) = id.Length > 0 ? CombatRelevance.Normalize(id) : (id, false);
-        var golden = goldenId || dto.Golden == true;
-        var printed = Pool.GetValueOrDefault(cardId);
-        var scale = golden ? 2 : 1;
 
         var baseKeywords = dto.BaseKeywords is { } given ? Traits.KeywordsFromMechanics(Names(given, $"{path}.baseKeywords", errors)) : printed?.BaseKeywords;
         var printedKeywords = baseKeywords ?? Keyword.None;
@@ -619,11 +624,11 @@ internal static class BoardMapper
         return true;
     }
 
-    private static int Required(int? value, string path, int min, int max, InputErrors errors)
+    private static int Required(int? value, string path, int min, int max, InputErrors errors, bool notInPool = false)
     {
         if (value is null)
         {
-            errors.Add(path, "is required");
+            errors.Add(path, notInPool ? "is required: the card is not in the minion pool, so its printed stats are unknown" : "is required");
             return 0;
         }
 

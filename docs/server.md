@@ -189,7 +189,7 @@ server {
 ## Формат входа
 
 Свой стабильный контракт, не внутренние record'ы библиотеки. Имена — camelCase. Все поля необязательны, кроме
-`player`, `opponent` и у существа — `cardId`, `attack`, `health`.
+`player`, `opponent` и у существа — `cardId` (`attack` и `health` обязательны только для карты вне пула).
 
 **Бой:** `player`, `opponent` (стороны), `firstAttacker` (`"player"` / `"opponent"` / нет — по правилам игры: у кого
 больше существ, при равенстве — случайно), `firstAttackerEntityId` (id существа, начавшего атаку), `lobbyTribes`
@@ -218,7 +218,7 @@ server {
 | Поле | Что |
 |---|---|
 | `cardId`, `golden` | Id карты; золотой id (`TB_BaconUps_*`, `*_G`) сам даёт `golden` |
-| `attack`, `health`, `maxHealth` | Текущие статы; `maxHealth` ≥ `health`, 0/нет — равно `health` |
+| `attack`, `health`, `maxHealth` | Текущие статы; `maxHealth` ≥ `health`, 0/нет — равно `health`. Нет `attack`/`health` у существа пула — как напечатано (у золотого вдвое): `{ "cardId": "BG25_001" }` — Risen Rider 2/1 |
 | `taunt`, `divineShield`, `poisonous`, `venomous`, `reborn`, `windfury`, `megaWindfury`, `stealth` | Текущие ключевые слова; нет поля — как напечатано на карте, есть — ровно так |
 | `tribes`, `tier`, `baseAttack`, `baseHealth`, `baseKeywords`, `mechanics` | Напечатанные данные; нет поля — из пула (см. ниже) |
 | `effectMarkers` | Теги-маркеры эффектов из игры (`DEATHRATTLE`, `TRIGGER_VISUAL`, `AURA`, `AVENGE`, `OVERKILL`, `BACON_RALLY`) |
