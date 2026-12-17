@@ -24,6 +24,9 @@
     <!-- EffectRegistry finds card effects by reflection (Assembly.GetTypes + Activator): keep every type of BGSim. -->
     <TrimmerRootAssembly Include="BGSim" />
     <InternalsVisibleTo Include="BGSim.Server.Tests" />
+    <!-- A 4 MB gen0 budget (hex, as DOTNET_GCgen0size) instead of the default sized from the CPU cache: about 10 MB less
+         memory idle and under load at the same speed (docs/server.md, "Замеры"). DOTNET_GCgen0size still overrides it. -->
+    <IlcArg Include="--runtimeopt:GCgen0size=400000" />
   </ItemGroup>
 
   <ItemGroup>
